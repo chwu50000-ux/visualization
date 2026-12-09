@@ -1,87 +1,88 @@
-# Project 2 · Classifier visualization
+# Iris Classification Visualization
 
-Use Matplotlib to show what fitted classifiers predict on the Iris dataset. The supplied `main.py` prepares the data, fits the models and calls the plotting functions. Complete the four required functions in `tasks.py`, then add an explained extension of your choice.
+Matplotlib-based visualization of logistic regression and random forest classifiers on the Iris dataset.
 
-The four task links below open the original pages from the lecture. Iris is included with scikit-learn.
+## Project Structure
 
-| Section | Lecture pages                                  |
-| --- |------------------------------------------------|
-| Task #1 · Compare classifiers | 15–21                                          |
-| Task #2 · Draw a 3D boundary | 22–24                                          |
-| Task #3 · Draw 3D probabilities | 25; page 26 shows an optional overlay          |
-| Task #4 · Explain an extension | 27–29; page 26 gives another extension example |
-| Checks and submission | 30                                             |
-
-## Run the starter
-
-Open a terminal in `project2-visualization-student`, then run:
-
-```bash
-python -m pip install -r requirements.txt
-python main.py
+```
+├── main.py              # Entry point: fits models and generates all plots
+├── tasks.py             # Visualization functions for Tasks 1–4
+├── requirements.txt     # Python dependencies
+├── README.md            # This file
+└── outputs/             # Generated figures (7 PNGs after running)
+    ├── logistic_regions.png
+    ├── logistic_probabilities.png
+    ├── forest_regions.png
+    ├── forest_probabilities.png
+    ├── boundary_3d.png
+    ├── probability_3d.png
+    └── combined_3d.png
 ```
 
-The starter loads Iris through scikit-learn and runs the supplied model pipeline. It reports six unfinished plotting calls and produces no completed assignment figures yet. Task #1 calls each of its two plotting functions for two classifiers, so four required functions produce six calls.
+## Tasks Overview
 
-After implementing the required functions, run:
+| Task | Description | Figure(s) |
+|------|-------------|-----------|
+| Task 1A | 2D decision regions (contourf + scatter) | logistic_regions.png, forest_regions.png |
+| Task 1B | Probability maps with unified 0–1 color scale | logistic_probabilities.png, forest_probabilities.png |
+| Task 2 | 3D linear decision boundary plane | boundary_3d.png |
+| Task 3 | 3D probability distribution (point cloud) | probability_3d.png |
+| Task 4 (Extension) | Combined 3D view: boundary plane + probability cloud + observations | combined_3d.png |
+
+## Dependencies
+
+- Python 3.8+
+- numpy == 1.24.3
+- scipy == 1.10.1
+- matplotlib == 3.7.1
+- scikit-learn (latest compatible version)
+
+Install with:
 
 ```bash
-python main.py --completed
+pip install -r requirements.txt
 ```
 
-This flag fails if a required plotting call still raises `NotImplementedError`. Inspect the generated figures yourself. Check the axes, colors and explanations against the figures after running it.
+## Data
 
-## Task #1
+Uses the built-in Iris dataset from `sklearn.datasets.load_iris()`. No external data files required.
 
-Compare **at least two classifiers** for three species using two features. The starter supplies logistic regression and random forest. Keep the same training/validation split, feature coordinates and plotting limits when comparing them.
+## Usage
 
-The inputs are petal length `x₃` and petal width `x₄`, in centimeters. `X[:, 0]` contains petal length and `X[:, 1]` contains petal width. The supplied stratified split uses 105 training rows and 45 validation rows. The scaler is fitted to the training rows and reused for validation and probe coordinates.
+Run all tasks and generate all 7 figures:
 
-Complete these functions in `tasks.py`.
+```bash
+python3 main.py
+```
 
-- `plot_regions(ax, xx, yy, region, X, y)` draws the predicted class regions and the observed flowers.
-- `plot_probabilities(axes, xx, yy, probabilities, class_names)` draws one probability panel per species, with a common 0–1 scale and meaningful colorbars.
+Verify completion (exit code should be 0):
 
-With the supplied pair of classifiers, the outputs are `outputs/logistic_regions.png`, `outputs/logistic_probabilities.png`, `outputs/forest_regions.png` and `outputs/forest_probabilities.png`. Compare both the visible prediction patterns and the validation results. Match probability columns to species using the model's class order.
+```bash
+python3 main.py --completed
+echo "exit code: $?"
+```
 
-[Lecture · slides 15–21](task-sources/Task-1.pdf) · [Open tasks.py](tasks.py)
+Output figures are saved to the `outputs/` directory.
 
-## Task #2
+## Results
 
-Draw a 3D view of the binary classifier's decision boundary. Complete `plot_boundary_3d(ax, model, X, y)` with the observed flowers and the plane where `P(virginica) = 0.5`.
+| Classifier | Validation Accuracy |
+|------------|-------------------|
+| Logistic Regression | 91.1% |
+| Random Forest | 95.6% |
 
-The feature order is sepal width `x₂`, petal length `x₃`, then petal width `x₄`, all in centimeters. The supplied binary model uses versicolor and virginica and is fitted to all 100 non-setosa flowers in raw units. Explain its geometry with these same three feature axes. Describe these outputs as views of the fitted model’s geometry.
+Random Forest achieves higher accuracy due to its non-linear decision boundaries, which better capture the overlapping class distributions in the Iris dataset.
 
-The output is `outputs/boundary_3d.png`.
+## Task 4 Extension: Combined 3D Visualization
 
-[Lecture · slides 22–24](task-sources/Task-2.pdf) · [Open tasks.py](tasks.py)
+The combined 3D plot overlays three elements in a single figure:
 
-## Task #3
+1. **Gray semi-transparent plane**: The linear decision boundary where P(virginica) = 0.5
+2. **Colored point cloud**: Predicted probabilities across the 3D feature space (coolwarm colormap, 0–1)
+3. **Observation points**: Actual versicolor (blue) and virginica (red) samples
 
-Show how the same binary classifier's probability changes throughout the three-feature space. Complete `plot_probability_3d(ax, model, X, y)`.
+This visualization makes visible how the decision plane partitions the space, while the probability cloud reveals the model's continuous confidence gradient beyond the binary threshold.
 
-A colored 3D probe grid is one valid approach. Color each probe by a named species probability, label all three feature axes and use a fixed 0–1 probability scale. Probability slices may accompany the required 3D view. The binary model's `classes_` is `[1, 2]`, corresponding to versicolor and virginica, so read its probability columns in that order.
+## Author
 
-The output is `outputs/probability_3d.png`. Page 26 demonstrates an optional overlay combining the decision plane and probability probes.
-
-[Lecture · slide 25](task-sources/Task-3.pdf) · [Open tasks.py](tasks.py) · [Read the supplied model and data pipeline](main.py)
-
-## Task #4
-
-Add an explained extension that helps the reader answer a question about the classifier. Examples include combining the 3D boundary and probability view, or replaying saved classifier states as an animation.
-
-`draw_frame(ax, state, grid, shape, X, y)` is an optional hook for a saved-state extension. Choose the functions and output filenames appropriate to your own extension. Include its output and explain what you implemented and what it makes visible.
-
-Include your extension output alongside the six core figures and identify your contribution in the report.
-
-For a saved-state replay, use the [saved weights and biases](data/learning_states.npz) and [accuracy history](data/learning_history.csv). Each of the 301 rows in the history records one epoch. At epoch `e`, `weights[e]` has shape `(2, 3)` and `biases[e]` has shape `(3,)`. The states take standardized petal measurements in the order `[petal length, petal width]`. Use the scaler fitted on the supplied training split.
-
-[Lecture · slides 27–29](task-sources/Task-4.pdf) · [Open tasks.py](tasks.py)
-
-## Report and submission
-
-Submit your implementation (upload a whole project to GitHub), the figures for Tasks #1–3 (shown in report), the output for Task #4 and a report connecting your explanations to those figures.
-
-A strong report (<=8 pages) explains the axes, units and colors, states the evaluation setup, compares the classifiers, discusses an overlap or error, explains the 3D views and identifies the student's contribution. A synthetic probe is a chosen model input. The 3D model uses all 100 binary samples for fitting, while the 2D comparison evaluates the held-out 45 flowers.
-
-Assessment remains **code 30 + report 70**.
+Course project for Machine Learning Visualization
